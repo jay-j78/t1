@@ -1,0 +1,65 @@
+1.library_management(practical 1)
+
+CREATE DATABASE CollegeLibrary;
+USE CollegeLibrary;
+
+CREATE TABLE Student (
+  StudentID INT AUTO_INCREMENT PRIMARY KEY,
+  Name VARCHAR(100) NOT NULL,
+  Department VARCHAR(50),
+  Year TINYINT CHECK (Year BETWEEN 1 AND 4),
+  Email VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE Book (
+  BookID INT AUTO_INCREMENT PRIMARY KEY,
+  Title VARCHAR(200) NOT NULL,
+  Author VARCHAR(100),
+  Publisher VARCHAR(100),
+  Price DECIMAL(10,2) CHECK (Price > 0),
+  Availability CHAR(1) DEFAULT 'Y'   -- Y = Available, N = Not available
+);
+
+CREATE TABLE BookTransaction (
+  TransID INT AUTO_INCREMENT PRIMARY KEY,
+  StudentID INT,
+  BookID INT,
+  IssueDate DATE NOT NULL,
+  ReturnDate DATE,
+  Status ENUM('Issued','Returned') DEFAULT 'Issued',
+  FOREIGN KEY (StudentID) REFERENCES Student(StudentID),
+  FOREIGN KEY (BookID) REFERENCES Book(BookID)
+);
+
+CREATE VIEW Issued_Books AS
+SELECT s.Name AS StudentName,
+       b.Title AS BookTitle,
+       t.IssueDate,
+       t.Status
+FROM BookTransaction t
+JOIN Student s ON t.StudentID = s.StudentID
+JOIN Book b ON t.BookID = b.BookID
+WHERE t.Status = 'Issued';
+
+CREATE INDEX idx_book_title ON Book (Title);
+
+--SHOW INDEX FROM Book;//command to see index
+
+
+
+
+INSERT INTO Student (Name, Department, Year, Email) VALUES
+('Amit Sharma','Computer',3,'amit@gmail.com'),
+('Sneha Patil','IT',2,'sneha@gmail.com');
+
+
+
+INSERT INTO Book (Title, Author, Publisher, Price, Availability) VALUES
+('Database Systems','Elmasri','Pearson',550.00,'Y'),
+('Operating Systems','Silberschatz','Wiley',620.00,'Y');
+
+
+INSERT INTO BookTransaction (StudentID, BookID, IssueDate, Status)
+VALUES (1,1,CURDATE(),'Issued');
+
+SELECT * FROM Issued_Books;

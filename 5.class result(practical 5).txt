@@ -1,0 +1,41 @@
+5.class result(practical 5)
+create table student(rollno int,name varchar(20),total_marks int);
+
+insert into student values(1,'pankaj',990);
+insert into student values(2,'jay',900);
+insert into student values(3,'akshad',999);
+
+create table result(rollno int,name varchar(20),class varchar(30));
+insert into result values(1,'pankaj',null);
+insert into result values(2,'jay',null);
+insert into result values(3,'akshad',null); 
+
+select * from student;
+
+select * from result;
+
+
+
+create or replace procedure test( roll in number)
+        as
+      t student.total_marks%type;
+          begin
+    select m.total_marks into t from student m where m.rollno=roll;
+         if (t<=1500 and t>=990) then
+ update result set class='distinction' where rollno=roll;
+dbms_output.put_line(roll);
+        dbms_output.put_line('distinction');
+       elsif (t<=989 and t>=900 ) then
+  update result set class='first class' where rollno=roll;
+        dbms_output.put_line('first class');
+       elsif(t<=899 and t>=825)then
+ update result set class='second class' where rollno=roll;
+dbms_output.put_line('second class');
+       else
+     update result set class='pass' where rollno=roll;
+       end if;
+     end;
+/
+
+execute test(1);
+select * from result;

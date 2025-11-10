@@ -1,0 +1,50 @@
+7.sql connectivity(practical 7)
+
+import java.sql.*;
+import java.util.Scanner;
+
+public class StudentDBNavigation {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String url = "jdbc:mysql://localhost:3306/college";
+        String user = "root";
+        String password = "root"; // replace with your MySQL password
+
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            Connection con = DriverManager.getConnection(url, user, password);
+            Statement st = con.createStatement();
+
+            System.out.print("Enter student name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter department: ");
+            String dept = sc.nextLine();
+            System.out.print("Enter year: ");
+            int year = sc.nextInt();
+
+            String query = "INSERT INTO student (name, department, year) VALUES (?, ?, ?)";
+            PreparedStatement ps = con.prepareStatement(query);
+            ps.setString(1, name);
+            ps.setString(2, dept);
+            ps.setInt(3, year);
+            ps.executeUpdate();
+
+            System.out.println("Student added successfully!");
+
+            ResultSet rs = st.executeQuery("SELECT * FROM student");
+            System.out.println("\nID\tName\tDepartment\tYear");
+            while (rs.next()) {
+                System.out.println(rs.getInt(1) + "\t" + rs.getString(2) + "\t" + rs.getString(3) + "\t" + rs.getInt(4));
+            }
+
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+cmd-
+javac -cp ".;mysql-connector-j-9.5.0.jar" StudentDBNavigation.java
+java -cp ".;mysql-connector-j-9.5.0.jar" StudentDBNavigation

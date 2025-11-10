@@ -1,0 +1,68 @@
+4.library(practical 4)
+
+
+CREATE TABLE Borrower (
+  rollno       NUMBER PRIMARY KEY,
+  name         VARCHAR2(50),
+  doi          DATE,             -- Date of Issue
+  nameofbook   VARCHAR2(100),
+  status       CHAR(1)           -- I = Issued, R = Returned
+);
+
+INSERT INTO Borrower VALUES (1, 'Amit', SYSDATE - 40, 'DBMS', 'I');
+INSERT INTO Borrower VALUES (2, 'Riya', SYSDATE - 20, 'C Programming', 'I');
+INSERT INTO Borrower VALUES (3, 'Sohan', SYSDATE - 10, 'Data Structures', 'I');
+
+
+CREATE TABLE Fine (
+  rollno  NUMBER,
+  fine_date DATE,      -- Date when fine is recorded
+  amt     NUMBER,
+  FOREIGN KEY (rollno) REFERENCES Borrower(rollno)
+);
+
+CREATE OR REPLACE PROCEDURE book(r IN NUMBER)
+AS
+  days_late NUMBER;
+  fine_amt  NUMBER := 0;
+BEGIN
+  -- Step 1: Calculate number of days since issue
+  SELECT TRUNC(SYSDATE - doi)
+  INTO days_late
+  FROM Borrower
+  WHERE rollno = r;
+
+  -- Step 2: Fine calculation logic
+  IF days_late > 30 THEN
+    fine_amt := (days_late - 30) * 50 + 75;
+  ELSIF days_late >= 15 THEN
+    fine_amt := (days_late - 15) * 5;
+  ELSE
+    fine_amt := 0;
+  END IF;
+
+  -- Step 3: Insert fine record if applicable
+  IF fine_amt > 0 THEN
+    INSERT INTO Fine (rollno, fine_date, amt)
+    VALUES (r, SYSDATE, fine_amt);
+  END IF;
+
+  -- Step 4: Update Borrower table to mark book as returned
+  UPDATE Borrower
+  SET status = 'R'
+  WHERE rollno = r;
+
+  DBMS_OUTPUT.PUT_LINE('Fine calculated: ' || fine_amt);
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('No such Roll Number found!');
+END;
+/
+-- Enable DBMS output
+SET SERVEROUTPUT ON;
+
+execute book(1);
+
+select * from Borrower;
+select * from Fine;
